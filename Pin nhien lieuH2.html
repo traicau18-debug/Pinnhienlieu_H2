@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mô phỏng Pin Nhiên liệu Hydrogen</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .writing-vertical { writing-mode: vertical-rl; }
+        .animate-pulse-fast { animation: pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex items-center justify-center p-4">
+
+    <div class="max-w-5xl w-full bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+        
+        <!-- Header -->
+        <div class="bg-slate-800 text-white p-6 flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl font-bold uppercase tracking-tight">Mô phỏng pin nhiên liệu hydrogen</h1>
+                <p class="text-slate-400 text-sm mt-1">Pin nhiên liệu màng trao đổi Proton (PEMFC)</p>
+                <p class="text-slate-400 text-sm mt-1">Thiết kế: Nguyễn Mạnh Hưng</p>
+            </div>
+            <div class="flex gap-4">
+                <div class="flex items-center gap-2 bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-yellow-400"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                    <span class="text-xs font-semibold uppercase tracking-wider">Hiệu suất cao</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex flex-col md:flex-row">
+            <!-- Main Simulation Area -->
+            <div class="flex-grow p-8 bg-white relative">
+                <svg id="simulation-svg" viewBox="0 0 800 500" class="w-full h-auto drop-shadow-sm">
+                    <defs>
+                        <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="0" refY="3.5" orient="auto">
+                            <polygon points="0 0, 10 3.5, 0 7" fill="#64748b" />
+                        </marker>
+                        <linearGradient id="pemGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#e2e8f0" />
+                            <stop offset="50%" stop-color="#cbd5e1" />
+                            <stop offset="100%" stop-color="#e2e8f0" />
+                        </linearGradient>
+                    </defs>
+
+                    <!-- External Circuit -->
+                    <path d="M 250 150 L 250 80 L 550 80 L 550 150" fill="none" stroke="#334155" stroke-width="4" stroke-linecap="round" />
+                    
+                    <!-- Load (Bulb) -->
+                    <g transform="translate(400, 80)" id="bulb-group">
+                        <circle cx="0" cy="0" r="25" fill="#fef08a" stroke="#334155" stroke-width="3" id="bulb-circle" />
+                        <path d="M -10 -10 L 10 10 M -10 10 L 10 -10" stroke="#334155" stroke-width="2" />
+                        <g id="light-rays" class="animate-pulse-fast">
+                            <line x1="0" y1="-35" x2="0" y2="-45" stroke="#eab308" stroke-width="2" />
+                            <line x1="25" y1="-25" x2="32" y2="-32" stroke="#eab308" stroke-width="2" />
+                            <line x1="-25" y1="-25" x2="-32" y2="-32" stroke="#eab308" stroke-width="2" />
+                        </g>
+                        <text x="0" y="45" text-anchor="middle" class="text-[14px] font-bold fill-slate-700">Thiết bị tiêu thụ điện</text>
+                    </g>
+
+                    <!-- Electron flow group -->
+                    <g id="electron-group">
+                        <text x="310" y="40" class="text-[13px] font-black italic fill-slate-900">Dòng Electron (e⁻)</text>
+                    </g>
+
+                    <!-- Fuel Cell Structure -->
+                    <rect x="200" y="150" width="100" height="300" fill="#f8fafc" stroke="#334155" stroke-width="2" />
+                    <rect x="280" y="150" width="20" height="300" fill="#94a3b8" /> 
+                    
+                    <rect x="500" y="150" width="100" height="300" fill="#f8fafc" stroke="#334155" stroke-width="2" />
+                    <rect x="500" y="150" width="20" height="300" fill="#94a3b8" />
+
+                    <!-- PEM Membrane -->
+                    <rect x="300" y="150" width="200" height="300" fill="url(#pemGradient)" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 2" />
+                    <text x="400" y="305" text-anchor="middle" class="text-[14px] font-bold fill-slate-500 uppercase tracking-widest writing-vertical">Màng trao đổi Proton (PEM)</text>
+
+                    <!-- Gas Flows -->
+                    <path d="M 50 220 L 190 220" stroke="#bae6fd" stroke-width="15" stroke-linecap="round" marker-end="url(#arrowhead)" />
+                    <text x="50" y="200" class="text-[16px] font-bold fill-sky-600">Hydrogen (H₂)</text>
+
+                    <path d="M 750 220 L 610 220" stroke="#fecaca" stroke-width="15" stroke-linecap="round" marker-end="url(#arrowhead)" />
+                    <text x="650" y="200" class="text-[16px] font-bold fill-red-600 text-right">Oxygen (O₂)</text>
+
+                    <path d="M 610 380 L 750 380" stroke="#bfdbfe" stroke-width="15" stroke-linecap="round" marker-end="url(#arrowhead)" />
+                    <text x="650" y="410" class="text-[16px] font-bold fill-blue-600">Water (H₂O)</text>
+
+                    <!-- Dynamic Groups -->
+                    <g id="gas-particles-group"></g>
+                    <g id="proton-group"></g>
+
+                    <!-- Labels -->
+                    <text x="250" y="475" text-anchor="middle" class="text-[18px] font-black fill-slate-800 uppercase tracking-wider">Anode (–)</text>
+                    <text x="550" y="475" text-anchor="middle" class="text-[18px] font-black fill-slate-800 uppercase tracking-wider">Cathode (+)</text>
+                    
+                    <text x="290" y="140" text-anchor="middle" class="text-[10px] font-bold fill-slate-400 italic">Pt Catalyst</text>
+                    <text x="510" y="140" text-anchor="middle" class="text-[10px] font-bold fill-slate-400 italic">Pt Catalyst</text>
+
+                    <!-- Reactions -->
+                    <g id="reactions-group">
+                        <rect x="110" y="270" width="160" height="50" rx="4" fill="white" stroke="#334155" stroke-width="1" fill-opacity="0.9" />
+                        <text x="190" y="300" text-anchor="middle" class="text-[14px] font-mono font-bold fill-slate-800">H₂ → 2H⁺ + 2e⁻</text>
+                        
+                        <rect x="530" y="270" width="230" height="50" rx="4" fill="white" stroke="#334155" stroke-width="1" fill-opacity="0.9" />
+                        <text x="645" y="300" text-anchor="middle" class="text-[14px] font-mono font-bold fill-slate-800">O₂ + 4H⁺ + 4e⁻ → 2H₂O</text>
+
+                        <rect x="280" y="420" width="240" height="40" rx="20" fill="#f8fafc" stroke="#cbd5e1" />
+                        <text x="400" y="445" text-anchor="middle" class="text-[14px] font-bold fill-slate-700 italic">Phản ứng tổng quát: 2H₂ + O₂ → 2H₂O</text>
+                    </g>
+                </svg>
+
+                <!-- Legend -->
+                <div class="absolute bottom-4 left-8 flex flex-col gap-2 bg-white/80 p-3 rounded-lg border border-slate-100 backdrop-blur-sm">
+                    <div class="flex items-center gap-2">
+                        <div class="w-3 h-3 rounded-full bg-sky-300"></div>
+                        <span class="text-xs">Hydrogen (H₂)</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div class="w-3 h-3 rounded-full bg-red-400"></div>
+                        <span class="text-xs">Oxygen (O₂)</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div class="w-3 h-3 rounded-full bg-red-600 flex items-center justify-center text-[8px] text-white font-bold">+</div>
+                        <span class="text-xs">Ion H⁺ (Proton)</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div class="w-3 h-3 rounded-full bg-slate-800 flex items-center justify-center text-[8px] text-white font-bold">-</div>
+                        <span class="text-xs">Electron (e⁻)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controls Panel -->
+            <div class="w-full md:w-80 bg-slate-50 border-l border-slate-200 p-6 flex flex-col gap-6">
+                <div class="flex items-center gap-2 text-slate-500 font-bold text-sm uppercase tracking-wider">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.1a2 2 0 0 1-1-1.72v-.51a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <span>Bảng Điều Khiển</span>
+                </div>
+
+                <div class="space-y-4">
+                    <button onclick="toggleReaction()" id="btn-reaction" class="w-full flex items-center justify-between p-3 rounded-xl transition-all border bg-white border-sky-200 shadow-sm text-sky-700">
+                        <div class="flex items-center gap-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v8L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45L14 10V2Z"/><path d="M8.5 2h7"/><path d="M7 16h10"/></svg>
+                            <span class="font-semibold text-sm">Phản ứng hóa học</span>
+                        </div>
+                        <div class="toggle-track w-10 h-5 bg-sky-500 rounded-full relative">
+                            <div class="toggle-thumb absolute top-1 left-6 w-3 h-3 bg-white rounded-full transition-all"></div>
+                        </div>
+                    </button>
+
+                    <button onclick="toggleFlows()" id="btn-flows" class="w-full flex items-center justify-between p-3 rounded-xl transition-all border bg-white border-yellow-200 shadow-sm text-yellow-700">
+                        <div class="flex items-center gap-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                            <span class="font-semibold text-sm">Dòng hạt điện tích</span>
+                        </div>
+                        <div class="toggle-track w-10 h-5 bg-yellow-500 rounded-full relative">
+                            <div class="toggle-thumb absolute top-1 left-6 w-3 h-3 bg-white rounded-full transition-all"></div>
+                        </div>
+                    </button>
+
+                    <button onclick="toggleGases()" id="btn-gases" class="w-full flex items-center justify-between p-3 rounded-xl transition-all border bg-white border-blue-200 shadow-sm text-blue-700">
+                        <div class="flex items-center gap-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.7 7.7A7.1 7.1 0 1 1 5 8"/><path d="M12 3v9"/><path d="m7 14 5-5 5 5"/></svg>
+                            <span class="font-semibold text-sm">Dòng khí & Water</span>
+                        </div>
+                        <div class="toggle-track w-10 h-5 bg-blue-500 rounded-full relative">
+                            <div class="toggle-thumb absolute top-1 left-6 w-3 h-3 bg-white rounded-full transition-all"></div>
+                        </div>
+                    </button>
+                </div>
+
+                <div class="mt-auto pt-6 border-t border-slate-200 text-xs text-slate-400 leading-relaxed italic">
+                    * Chú thích: Tại Anode, Hydrogen bị oxy hóa giải phóng Electron. Ion H⁺ đi qua màng PEM, trong khi Electron đi qua mạch ngoài tạo ra dòng điện. Tại Cathode, Oxygen kết hợp với H⁺ và Electron để tạo thành Water.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let state = {
+            showReactions: true,
+            showFlows: true,
+            showGases: true,
+            offset: 0
+        };
+
+        const gasParticlesGroup = document.getElementById('gas-particles-group');
+        const protonGroup = document.getElementById('proton-group');
+        const electronGroup = document.getElementById('electron-group');
+        const reactionsGroup = document.getElementById('reactions-group');
+        const lightRays = document.getElementById('light-rays');
+        const bulbCircle = document.getElementById('bulb-circle');
+
+        function toggleReaction() {
+            state.showReactions = !state.showReactions;
+            updateUI();
+        }
+
+        function toggleFlows() {
+            state.showFlows = !state.showFlows;
+            updateUI();
+        }
+
+        function toggleGases() {
+            state.showGases = !state.showGases;
+            updateUI();
+        }
+
+        function updateUI() {
+            reactionsGroup.style.display = state.showReactions ? 'block' : 'none';
+            updateBtnStyle('btn-reaction', state.showReactions, 'sky');
+            updateBtnStyle('btn-flows', state.showFlows, 'yellow');
+            updateBtnStyle('btn-gases', state.showGases, 'blue');
+            bulbCircle.setAttribute('fill', state.showFlows ? '#fef08a' : '#f1f5f9');
+            lightRays.style.display = state.showFlows ? 'block' : 'none';
+        }
+
+        function updateBtnStyle(id, isOn, color) {
+            const btn = document.getElementById(id);
+            const track = btn.querySelector('.toggle-track');
+            const thumb = btn.querySelector('.toggle-thumb');
+
+            if (isOn) {
+                btn.className = `w-full flex items-center justify-between p-3 rounded-xl transition-all border bg-white border-${color}-200 shadow-sm text-${color}-700`;
+                track.className = `toggle-track w-10 h-5 bg-${color}-500 rounded-full relative`;
+                thumb.className = `toggle-thumb absolute top-1 left-6 w-3 h-3 bg-white rounded-full transition-all`;
+            } else {
+                btn.className = `w-full flex items-center justify-between p-3 rounded-xl transition-all border bg-slate-100 border-transparent text-slate-500 opacity-70`;
+                track.className = `toggle-track w-10 h-5 bg-slate-300 rounded-full relative`;
+                thumb.className = `toggle-thumb absolute top-1 left-1 w-3 h-3 bg-white rounded-full transition-all`;
+            }
+        }
+
+        function animate() {
+            state.offset = (state.offset + 0.5) % 100;
+
+            let gasHTML = '';
+            if (state.showGases) {
+                [0, 30, 60].forEach(i => {
+                    const o = (i + state.offset) % 140;
+                    gasHTML += `<circle cx="${50 + o}" cy="220" r="6" fill="#7dd3fc" />`; // H2
+                    gasHTML += `<circle cx="${750 - o}" cy="220" r="8" fill="#f87171" />`; // O2
+                    gasHTML += `<circle cx="${610 + o}" cy="380" r="7" fill="#60a5fa" />`; // H2O
+                });
+            }
+            gasParticlesGroup.innerHTML = gasHTML;
+
+            let protonHTML = '';
+            if (state.showFlows) {
+                [0, 20, 40, 60, 80].forEach(i => {
+                    const x = 310 + ((i + state.offset) % 180);
+                    const y = 200 + (Math.sin(x * 0.05) * 20) + (i * 2.5);
+                    protonHTML += `
+                        <g>
+                            <circle cx="${x}" cy="${y}" r="6" fill="#ef4444" />
+                            <text x="${x}" y="${y + 3}" text-anchor="middle" style="font-size: 8px; font-weight: bold; fill: white;">+</text>
+                        </g>`;
+                });
+                protonHTML += `<text x="400" y="240" text-anchor="middle" class="text-[12px] font-bold fill-red-600">Ion H⁺ (Proton)</text>`;
+            }
+            protonGroup.innerHTML = protonHTML;
+
+            const eNodes = electronGroup.querySelectorAll('.e-particle');
+            eNodes.forEach(n => n.remove());
+            if (state.showFlows) {
+                [0, 25, 50, 75].forEach(pos => {
+                    const currentPos = (pos + state.offset) % 100;
+                    let cx, cy;
+                    if (currentPos < 20) { cx = 250; cy = 150 - (currentPos / 20) * 70; }
+                    else if (currentPos < 80) { cx = 250 + ((currentPos - 20) / 60) * 300; cy = 80; }
+                    else { cx = 550; cy = 80 + ((currentPos - 80) / 20) * 70; }
+                    
+                    const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                    circle.setAttribute("cx", cx);
+                    circle.setAttribute("cy", cy);
+                    circle.setAttribute("r", "5");
+                    circle.setAttribute("fill", "#1e293b");
+                    circle.setAttribute("class", "e-particle");
+                    electronGroup.appendChild(circle);
+                });
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        updateUI();
+        animate();
+    </script>
+</body>
+</html>
